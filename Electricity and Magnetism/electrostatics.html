@@ -111,6 +111,63 @@
             border-radius: 20px;
             font-size: 1rem;
             pointer-events: none;
+            z-index: 100;
+        }
+
+        #controls-overlay {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #3498db;
+            color: #2c3e50;
+            padding: 10px;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .control-btn:hover {
+            background: #3498db;
+            color: white;
+        }
+
+        .control-btn.active {
+            background: #e67e22;
+            border-color: #d35400;
+            color: white;
+        }
+
+        .tooltip {
+            position: absolute;
+            right: 60px;
+            background: #2c3e50;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+
+        .control-btn:hover .tooltip {
+            opacity: 1;
         }
     </style>
 </head>
@@ -159,6 +216,16 @@
                 <h3 id="info-title">Component Name</h3>
                 <p id="info-text">Details about this component will appear here.</p>
             </div>
+            <div id="controls-overlay">
+                <button id="tts-btn" class="control-btn" title="Toggle Speech">
+                    🔊
+                    <span class="tooltip">Toggle Speech</span>
+                </button>
+                <button id="xray-btn" class="control-btn" title="Toggle X-Ray View">
+                    🩻
+                    <span class="tooltip">Toggle X-Ray View</span>
+                </button>
+            </div>
             <div id="interaction-prompt">Click on a component to explore</div>
         </main>
     </div>
@@ -181,6 +248,39 @@
         const infoOverlay = document.getElementById('info-overlay');
         const infoTitle = document.getElementById('info-title');
         const infoText = document.getElementById('info-text');
+        const xrayBtn = document.getElementById('xray-btn');
+        const ttsBtn = document.getElementById('tts-btn');
+
+        let isXrayMode = false;
+        let isTtsEnabled = false;
+        let currentUtterance = null;
+
+        xrayBtn.addEventListener('click', () => {
+            isXrayMode = !isXrayMode;
+            xrayBtn.classList.toggle('active', isXrayMode);
+            if (scene.userData.toggleXray) scene.userData.toggleXray(isXrayMode);
+        });
+
+        ttsBtn.addEventListener('click', () => {
+            isTtsEnabled = !isTtsEnabled;
+            ttsBtn.classList.toggle('active', isTtsEnabled);
+            ttsBtn.innerText = isTtsEnabled ? '🔇' : '🔊';
+            const tooltip = document.createElement('span');
+            tooltip.className = 'tooltip';
+            tooltip.innerText = isTtsEnabled ? 'Disable Speech' : 'Enable Speech';
+            ttsBtn.appendChild(tooltip);
+
+            if (!isTtsEnabled && window.speechSynthesis.speaking) {
+                window.speechSynthesis.cancel();
+            }
+        });
+
+        function speak(text) {
+            if (!isTtsEnabled) return;
+            window.speechSynthesis.cancel();
+            currentUtterance = new SpeechSynthesisUtterance(text);
+            window.speechSynthesis.speak(currentUtterance);
+        }
 
         // Three.js Globals
         let scene, camera, renderer, raycaster, mouse, controls;
@@ -199,11 +299,13 @@
                 subPage2.classList.remove('active');
                 prevBtn.disabled = true;
                 nextBtn.innerText = 'Next';
+                xrayBtn.style.display = 'none';
             } else if (currentSubPage === 2) {
                 subPage1.classList.remove('active');
                 subPage2.classList.add('active');
                 prevBtn.disabled = false;
                 nextBtn.innerText = 'Finish';
+                xrayBtn.style.display = 'flex';
             }
 
             // Re-initialize scene for the current page
@@ -341,6 +443,7 @@
             infoTitle.innerText = title;
             infoText.innerText = text;
             infoOverlay.style.display = 'block';
+            speak(title + ". " + text);
         }
 
         function initScene() {
@@ -506,24 +609,64 @@
             experimentState = 'idle';
             updatePrompt('Take the ruler and rub it against the hair');
 
-            // Head / Hair
+            // Head / Hair (Humanoid)
+            const headGroup = new THREE.Group();
+            headGroup.position.set(-5, 0, 0);
+            scene.add(headGroup);
+
+            const skinMat = new THREE.MeshPhongMaterial({ color: 0xffdbac });
             const headGeo = new THREE.SphereGeometry(2, 32, 32);
-            const hairMat = new THREE.MeshPhongMaterial({ color: 0x3d2b1f });
-            const head = new THREE.Mesh(headGeo, hairMat);
-            head.position.set(-5, 0, 0);
+            const head = new THREE.Mesh(headGeo, skinMat);
             head.userData = { title: 'Human Head (Hair)', description: 'This represents a source of electrons. When the plastic ruler is rubbed against the hair, friction causes electrons to transfer from the hair to the ruler.' };
-            scene.add(head);
+            headGroup.add(head);
             interactiveObjects.push(head);
 
+            // Eyes
+            const eyeGeo = new THREE.SphereGeometry(0.2, 16, 16);
+            const eyeMat = new THREE.MeshPhongMaterial({ color: 0xffffff });
+            const pupilGeo = new THREE.SphereGeometry(0.1, 16, 16);
+            const pupilMat = new THREE.MeshPhongMaterial({ color: 0x000000 });
+
+            const leftEye = new THREE.Mesh(eyeGeo, eyeMat);
+            leftEye.position.set(0.8, 0.5, 1.7);
+            headGroup.add(leftEye);
+            const leftPupil = new THREE.Mesh(pupilGeo, pupilMat);
+            leftPupil.position.set(0.8, 0.5, 1.85);
+            headGroup.add(leftPupil);
+
+            const rightEye = new THREE.Mesh(eyeGeo, eyeMat);
+            rightEye.position.set(-0.8, 0.5, 1.7);
+            headGroup.add(rightEye);
+            const rightPupil = new THREE.Mesh(pupilGeo, pupilMat);
+            rightPupil.position.set(-0.8, 0.5, 1.85);
+            headGroup.add(rightPupil);
+
+            // Nose
+            const noseGeo = new THREE.ConeGeometry(0.2, 0.5, 16);
+            const nose = new THREE.Mesh(noseGeo, skinMat);
+            nose.position.set(0, 0, 2);
+            nose.rotation.x = Math.PI / 2;
+            headGroup.add(nose);
+
+            // Mouth
+            const mouthGeo = new THREE.TorusGeometry(0.5, 0.1, 16, 100, Math.PI);
+            const mouthMat = new THREE.MeshPhongMaterial({ color: 0xaa4444 });
+            const mouth = new THREE.Mesh(mouthGeo, mouthMat);
+            mouth.position.set(0, -0.8, 1.7);
+            mouth.rotation.x = Math.PI;
+            headGroup.add(mouth);
+
+            const hairMat = new THREE.MeshPhongMaterial({ color: 0x3d2b1f });
             // Hair "tufts" for visual effect
-            for(let i = 0; i < 50; i++) {
-                const hairGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.5);
+            for(let i = 0; i < 100; i++) {
+                const hairGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.8);
                 const hair = new THREE.Mesh(hairGeo, hairMat);
-                const phi = Math.acos(-1 + (2 * i) / 50);
-                const theta = Math.sqrt(50 * Math.PI) * phi;
+                // Bias hair towards top and back
+                const phi = Math.acos(Math.random() * 0.8);
+                const theta = Math.random() * Math.PI * 2;
                 hair.position.setFromSphericalCoords(2, phi, theta);
-                hair.lookAt(head.position.clone().multiplyScalar(1.1));
-                head.add(hair);
+                hair.lookAt(headGroup.position.clone().add(hair.position.clone().multiplyScalar(1.2)));
+                headGroup.add(hair);
             }
 
             // Ruler
@@ -552,22 +695,77 @@
             }
             scene.add(paperGroup);
 
-            // Charge indicators (minus signs)
-            const chargeSigns = [];
-            const signGeo = new THREE.BoxGeometry(0.2, 0.05, 0.05);
-            const signMat = new THREE.MeshBasicMaterial({ color: 0x0000ff, visible: false });
-            for(let i = 0; i < 10; i++) {
-                const sign = new THREE.Mesh(signGeo, signMat);
-                sign.position.set(0, -2.5 + i * 0.5, 0.15);
-                ruler.add(sign);
-                chargeSigns.push(sign);
+            // X-Ray visualization components
+            const xrayGroup = new THREE.Group();
+            scene.add(xrayGroup);
+            xrayGroup.visible = isXrayMode;
+
+            const chargeGroup = new THREE.Group();
+            xrayGroup.add(chargeGroup);
+
+            const plusGeo = new THREE.Group();
+            const pV = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.2, 0.05), new THREE.MeshBasicMaterial({ color: 0xff0000 }));
+            const pH = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: 0xff0000 }));
+            plusGeo.add(pV, pH);
+
+            const minusGeo = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: 0x0000ff }));
+
+            // Initial charges in head
+            const headCharges = [];
+            for(let i = 0; i < 20; i++) {
+                const p = plusGeo.clone();
+                const m = minusGeo.clone();
+                const pos = new THREE.Vector3().setFromSphericalCoords(1.8, Math.random() * Math.PI, Math.random() * Math.PI * 2);
+                p.position.copy(pos).add(headGroup.position);
+                m.position.copy(pos).add(new THREE.Vector3(0.1, 0.1, 0)).add(headGroup.position);
+                chargeGroup.add(p, m);
+                headCharges.push({ p, m, originalPos: pos.clone() });
             }
+
+            // Initial charges in ruler (neutral)
+            const rulerCharges = [];
+            for(let i = 0; i < 15; i++) {
+                const p = plusGeo.clone();
+                const m = minusGeo.clone();
+                const y = -2.8 + i * 0.4;
+                p.position.set(0.1, y, 0);
+                m.position.set(-0.1, y, 0);
+                ruler.add(p);
+                ruler.add(m);
+                p.visible = false;
+                m.visible = false;
+                rulerCharges.push({ p, m });
+            }
+
+            // Paper charges (Make them positive to satisfy "opposite charged papers")
+            paperGroup.children.forEach(scrap => {
+                const p1 = plusGeo.clone();
+                const p2 = plusGeo.clone();
+                p1.scale.set(0.4, 0.4, 0.4);
+                p2.scale.set(0.4, 0.4, 0.4);
+                p1.position.set(0.05, 0, 0);
+                p2.position.set(-0.05, 0, 0);
+                scrap.add(p1, p2);
+                p1.visible = false;
+                p2.visible = false;
+                scrap.userData.charges = { p1, p2 };
+            });
+
+            scene.userData.toggleXray = (enabled) => {
+                head.material.transparent = enabled;
+                head.material.opacity = enabled ? 0.3 : 1;
+                ruler.material.opacity = enabled ? 0.3 : 0.9;
+                xrayGroup.visible = enabled;
+                // Ruler and paper charges updated in animate
+            };
+            // Sync initial state
+            scene.userData.toggleXray(isXrayMode);
 
             let lastRulerPos = new THREE.Vector3();
 
             function animateRubbing() {
                 // Check for rubbing
-                const distToHead = ruler.position.distanceTo(head.position);
+                const distToHead = ruler.position.distanceTo(headGroup.position);
                 if (distToHead < 4 && draggedObject === ruler) {
                     const movement = ruler.position.distanceTo(lastRulerPos);
                     if (movement > 0.01) {
@@ -579,25 +777,65 @@
                             updatePrompt('Ruler is fully charged! Now hover it above the paper scraps.');
                             showInfo('Charged!', 'The ruler has gained excess electrons from the hair and is now negatively charged.');
                         }
+
+                        // X-Ray animation: move electrons from head to ruler
+                        if (isXrayMode && Math.random() < 0.1) {
+                            const available = headCharges.filter(c => !c.transferring);
+                            if (available.length > 0) {
+                                const c = available[Math.floor(Math.random() * available.length)];
+                                c.transferring = true;
+                                const start = c.m.position.clone();
+                                const end = ruler.position.clone().add(new THREE.Vector3(0, Math.random() * 4 - 2, 0));
+
+                                const trailM = minusGeo.clone();
+                                scene.add(trailM);
+                                trailM.position.copy(start);
+
+                                let progress = 0;
+                                const moveInterval = setInterval(() => {
+                                    progress += 0.05;
+                                    trailM.position.lerp(ruler.position, 0.1);
+                                    if (progress >= 1 || trailM.position.distanceTo(ruler.position) < 0.5) {
+                                        scene.remove(trailM);
+                                        clearInterval(moveInterval);
+                                        c.m.visible = false;
+                                    }
+                                }, 20);
+                            }
+                        }
                     }
                 }
                 lastRulerPos.copy(ruler.position);
 
-                // Show charge signs based on level
-                const visibleSigns = Math.floor(chargeLevel / 10);
-                chargeSigns.forEach((sign, i) => {
-                    sign.visible = i < visibleSigns;
+                // Update charge visibility
+                rulerCharges.forEach((c, i) => {
+                    if (isXrayMode) {
+                        c.p.visible = i < 5; // Ruler has some fixed positive charges
+                        const maxMinus = 5 + Math.floor(chargeLevel / 10);
+                        c.m.visible = i < maxMinus;
+                    } else {
+                        c.p.visible = false;
+                        c.m.visible = false;
+                    }
+                });
+
+                paperGroup.children.forEach(scrap => {
+                    scrap.material.transparent = isXrayMode;
+                    scrap.material.opacity = isXrayMode ? 0.4 : 1;
+                    scrap.userData.charges.p1.visible = isXrayMode;
+                    scrap.userData.charges.p2.visible = isXrayMode;
                 });
 
                 // Attract paper if charged and near
                 if (chargeLevel > 20) {
                     paperGroup.children.forEach((scrap) => {
                         const distToRuler = scrap.position.distanceTo(ruler.position);
-                        if (distToRuler < 3) {
+                        if (distToRuler < 4) {
                             scrap.position.lerp(new THREE.Vector3(ruler.position.x + (Math.random()-0.5), ruler.position.y - 0.5, ruler.position.z), 0.1);
+
                             if (experimentState === 'charged') {
                                 experimentState = 'attracting';
-                                updatePrompt('The charged ruler attracts the neutral paper scraps!');
+                                updatePrompt('The charged ruler attracts the opposite charged paper scraps!');
                             }
                         }
                     });
