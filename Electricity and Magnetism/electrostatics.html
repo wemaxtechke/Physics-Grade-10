@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electrostatics - Interactive Physics Lab</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background-color: #f0f4f8;
+        }
+
+        #app-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        #sidebar {
+            width: 30%;
+            background: white;
+            padding: 20px;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #canvas-container {
+            flex-grow: 1;
+            position: relative;
+            background-color: #000;
+        }
+
+        .sub-page {
+            display: none;
+        }
+
+        .sub-page.active {
+            display: block;
+        }
+
+        h1 { color: #2c3e50; font-size: 1.5rem; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        h2 { color: #2980b9; font-size: 1.2rem; margin-top: 20px; }
+        p, li { color: #34495e; line-height: 1.5; font-size: 0.95rem; }
+        ul { padding-left: 20px; }
+
+        .nav-buttons {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            padding-top: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover { background-color: #2980b9; }
+        button:disabled { background-color: #bdc3c7; cursor: not-allowed; }
+
+        #info-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 300px;
+            display: none;
+            pointer-events: none;
+            border-left: 5px solid #e67e22;
+        }
+
+        #interaction-prompt {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(44, 62, 80, 0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1rem;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="app-container">
+        <aside id="sidebar">
+            <div id="sub-page-1" class="sub-page active">
+                <h1>1. Origin of Charges</h1>
+                <h2>Atomic Structure</h2>
+                <p>Atoms are the basic building blocks of matter. They consist of three main subatomic particles:</p>
+                <ul>
+                    <li><strong>Protons:</strong> Located in the nucleus, they carry a <strong>positive (+)</strong> charge.</li>
+                    <li><strong>Neutrons:</strong> Also in the nucleus, they have <strong>no charge</strong> (neutral).</li>
+                    <li><strong>Electrons:</strong> Small particles that orbit the nucleus, carrying a <strong>negative (-)</strong> charge.</li>
+                </ul>
+                <p>Normally, an atom is <strong>neutral</strong> because it has an equal number of protons and electrons, meaning the total positive charge equals the total negative charge.</p>
+                <p><em>Click on the components in the 3D view to learn more!</em></p>
+            </div>
+
+            <div id="sub-page-2" class="sub-page">
+                <h1>1. Origin of Charges (Cont.)</h1>
+                <h2>Charging by Rubbing</h2>
+                <p>When two different materials are rubbed together, electrons can be transferred from one to the other.</p>
+                <ul>
+                    <li>The material that <strong>loses</strong> electrons becomes <strong>positively charged</strong>.</li>
+                    <li>The material that <strong>gains</strong> electrons becomes <strong>negatively charged</strong>.</li>
+                </ul>
+                <h2>Law of Electrostatics</h2>
+                <p>The fundamental rule of electric charges:</p>
+                <ul>
+                    <li><strong>Like charges repel</strong> each other (e.g., + and +, or - and -).</li>
+                    <li><strong>Unlike charges attract</strong> each other (e.g., + and -).</li>
+                </ul>
+                <p><strong>SI Unit of Charge:</strong> Coulomb (C).</p>
+            </div>
+
+            <div class="nav-buttons">
+                <button id="prev-btn" disabled>Previous</button>
+                <button id="next-btn">Next</button>
+            </div>
+        </aside>
+
+        <main id="canvas-container">
+            <div id="info-overlay">
+                <h3 id="info-title">Component Name</h3>
+                <p id="info-text">Details about this component will appear here.</p>
+            </div>
+            <div id="interaction-prompt">Click on a component to explore</div>
+        </main>
+    </div>
+
+    <script type="module">
+        import * as THREE from './js/three.module.min.js';
+
+        console.log('Three.js module loaded:', THREE ? 'Success' : 'Failed');
+
+        // State management
+        let currentSubPage = 1;
+        const totalSubPages = 2;
+
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const subPage1 = document.getElementById('sub-page-1');
+        const subPage2 = document.getElementById('sub-page-2');
+        const canvasContainer = document.getElementById('canvas-container');
+        const infoOverlay = document.getElementById('info-overlay');
+        const infoTitle = document.getElementById('info-title');
+        const infoText = document.getElementById('info-text');
+
+        // Three.js Globals
+        let scene, camera, renderer, raycaster, mouse;
+        let interactiveObjects = [];
+        let animationId;
+
+        function updateNavigation() {
+            if (currentSubPage === 1) {
+                subPage1.classList.add('active');
+                subPage2.classList.remove('active');
+                prevBtn.disabled = true;
+                nextBtn.innerText = 'Next';
+            } else if (currentSubPage === 2) {
+                subPage1.classList.remove('active');
+                subPage2.classList.add('active');
+                prevBtn.disabled = false;
+                nextBtn.innerText = 'Finish';
+            }
+
+            // Re-initialize scene for the current page
+            initScene();
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentSubPage < totalSubPages) {
+                currentSubPage++;
+                updateNavigation();
+            } else {
+                alert('Lesson Completed!');
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentSubPage > 1) {
+                currentSubPage--;
+                updateNavigation();
+            }
+        });
+
+        function clearScene() {
+            if (animationId) cancelAnimationFrame(animationId);
+            const canvases = canvasContainer.querySelectorAll('canvas');
+            canvases.forEach(c => canvasContainer.removeChild(c));
+            interactiveObjects = [];
+            infoOverlay.style.display = 'none';
+            if (scene) {
+                scene.traverse(object => {
+                    if (object.geometry) object.geometry.dispose();
+                    if (object.material) {
+                        if (Array.isArray(object.material)) {
+                            object.material.forEach(mat => mat.dispose());
+                        } else {
+                            object.material.dispose();
+                        }
+                    }
+                });
+            }
+        }
+
+        function initThreeJS() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, canvasContainer.clientWidth / canvasContainer.clientHeight, 0.1, 1000);
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(canvasContainer.clientWidth, canvasContainer.clientHeight);
+            // Ensure canvas is behind the overlays
+            renderer.domElement.style.position = 'absolute';
+            renderer.domElement.style.top = '0';
+            renderer.domElement.style.left = '0';
+            renderer.domElement.style.zIndex = '1';
+            canvasContainer.appendChild(renderer.domElement);
+
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 10, 7.5);
+            scene.add(directionalLight);
+
+            window.addEventListener('resize', onWindowResize, false);
+            renderer.domElement.addEventListener('click', onDocumentMouseDown, false);
+        }
+
+        function onWindowResize() {
+            camera.aspect = canvasContainer.clientWidth / canvasContainer.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(canvasContainer.clientWidth, canvasContainer.clientHeight);
+        }
+
+        function onDocumentMouseDown(event) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(interactiveObjects);
+
+            if (intersects.length > 0) {
+                const object = intersects[0].object;
+                showInfo(object.userData.title, object.userData.description);
+                if (scene.userData.handleClick) scene.userData.handleClick(object);
+            } else {
+                infoOverlay.style.display = 'none';
+            }
+        }
+
+        function showInfo(title, text) {
+            infoTitle.innerText = title;
+            infoText.innerText = text;
+            infoOverlay.style.display = 'block';
+        }
+
+        function initScene() {
+            clearScene();
+            initThreeJS();
+
+            if (currentSubPage === 1) {
+                setupAtomicStructure();
+            } else if (currentSubPage === 2) {
+                setupChargingByRubbing();
+            }
+
+            animate();
+        }
+
+        function setupAtomicStructure() {
+            scene.background = new THREE.Color(0x050505);
+            camera.position.z = 10;
+
+            const nucleusGroup = new THREE.Group();
+
+            // Create Nucleus (Protons and Neutrons)
+            const particleGeo = new THREE.SphereGeometry(0.5, 32, 32);
+
+            const protonMat = new THREE.MeshPhongMaterial({ color: 0xff4444 });
+            const neutronMat = new THREE.MeshPhongMaterial({ color: 0x44ff44 });
+
+            const protonData = { title: 'Proton', description: 'Located in the nucleus, protons carry a positive (+) electrical charge. The number of protons determines the element type.' };
+            const neutronData = { title: 'Neutron', description: 'Located in the nucleus alongside protons, neutrons have no electrical charge. they help stabilize the nucleus.' };
+
+            // Nucleus positions
+            const positions = [
+                [0.4, 0.4, 0], [-0.4, -0.4, 0], [0.4, -0.4, 0], [-0.4, 0.4, 0],
+                [0, 0, 0.5], [0, 0, -0.5]
+            ];
+
+            positions.forEach((pos, i) => {
+                const isProton = i % 2 === 0;
+                const mesh = new THREE.Mesh(particleGeo, isProton ? protonMat : neutronMat);
+                mesh.position.set(...pos);
+                mesh.userData = isProton ? protonData : neutronData;
+                nucleusGroup.add(mesh);
+                interactiveObjects.push(mesh);
+            });
+
+            scene.add(nucleusGroup);
+
+            // Create Electrons
+            const electronGeo = new THREE.SphereGeometry(0.2, 32, 32);
+            const electronMat = new THREE.MeshPhongMaterial({ color: 0x4444ff });
+            const electronData = { title: 'Electron', description: 'Small particles that orbit the nucleus at high speeds. They carry a negative (-) electrical charge.' };
+
+            const orbits = [
+                { radius: 4, speed: 0.02, count: 2 },
+                { radius: 7, speed: 0.01, count: 4 }
+            ];
+
+            const electronGroup = new THREE.Group();
+            scene.add(electronGroup);
+
+            orbits.forEach(orbit => {
+                const orbitCurve = new THREE.RingGeometry(orbit.radius - 0.05, orbit.radius + 0.05, 64);
+                const orbitMat = new THREE.MeshBasicMaterial({ color: 0x333333, side: THREE.DoubleSide });
+                const orbitMesh = new THREE.Mesh(orbitCurve, orbitMat);
+                orbitMesh.rotation.x = Math.PI / 2;
+                scene.add(orbitMesh);
+
+                for (let i = 0; i < orbit.count; i++) {
+                    const electron = new THREE.Mesh(electronGeo, electronMat);
+                    electron.userData = electronData;
+                    const angle = (i / orbit.count) * Math.PI * 2;
+                    electron.position.set(Math.cos(angle) * orbit.radius, 0, Math.sin(angle) * orbit.radius);
+                    electronGroup.add(electron);
+                    interactiveObjects.push(electron);
+
+                    // Custom property for animation
+                    electron.userData.angle = angle;
+                    electron.userData.orbitRadius = orbit.radius;
+                    electron.userData.speed = orbit.speed;
+                }
+            });
+
+            // Energy Levels info
+            nucleusGroup.userData = { title: 'Nucleus', description: 'The central part of an atom, containing protons and neutrons. It holds most of the atom\'s mass.' };
+            // Note: Group clicking isn't handled by simple raycast on children,
+            // but clicking individual particles will show their info.
+
+            function animateAtomic() {
+                nucleusGroup.rotation.y += 0.005;
+                electronGroup.children.forEach(electron => {
+                    electron.userData.angle += electron.userData.speed;
+                    electron.position.x = Math.cos(electron.userData.angle) * electron.userData.orbitRadius;
+                    electron.position.z = Math.sin(electron.userData.angle) * electron.userData.orbitRadius;
+                });
+            }
+
+            scene.userData.animate = animateAtomic;
+        }
+
+        let chargeLevel = 0;
+        let experimentState = 'idle'; // idle, rubbing, charged, near_paper
+        const interactionPrompt = document.getElementById('interaction-prompt');
+
+        function updatePrompt(text) {
+            interactionPrompt.innerText = text;
+        }
+
+        function setupChargingByRubbing() {
+            scene.background = new THREE.Color(0x87ceeb); // Sky blue
+            camera.position.set(0, 5, 15);
+            camera.lookAt(0, 0, 0);
+
+            chargeLevel = 0;
+            experimentState = 'idle';
+            updatePrompt('Click the ruler to begin');
+
+            // Head / Hair
+            const headGeo = new THREE.SphereGeometry(2, 32, 32);
+            const hairMat = new THREE.MeshPhongMaterial({ color: 0x3d2b1f });
+            const head = new THREE.Mesh(headGeo, hairMat);
+            head.position.set(-5, 0, 0);
+            scene.add(head);
+
+            // Hair "tufts" for visual effect
+            for(let i = 0; i < 50; i++) {
+                const hairGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.5);
+                const hair = new THREE.Mesh(hairGeo, hairMat);
+                const phi = Math.acos(-1 + (2 * i) / 50);
+                const theta = Math.sqrt(50 * Math.PI) * phi;
+                hair.position.setFromSphericalCoords(2, phi, theta);
+                hair.lookAt(head.position.clone().multiplyScalar(1.1));
+                head.add(hair);
+            }
+
+            // Ruler
+            const rulerGeo = new THREE.BoxGeometry(0.5, 6, 0.2);
+            const rulerMat = new THREE.MeshPhongMaterial({ color: 0xcccccc, transparent: true, opacity: 0.9 });
+            const ruler = new THREE.Mesh(rulerGeo, rulerMat);
+            ruler.position.set(5, 0, 0);
+            ruler.userData = { type: 'ruler', title: 'Plastic Ruler', description: 'A neutral plastic ruler. It can be charged by rubbing it against hair.' };
+            scene.add(ruler);
+            interactiveObjects.push(ruler);
+
+            // Paper Scraps
+            const paperGroup = new THREE.Group();
+            const paperGeo = new THREE.BoxGeometry(0.3, 0.3, 0.01);
+            const paperMat = new THREE.MeshPhongMaterial({ color: 0xffffff });
+            for (let i = 0; i < 15; i++) {
+                const scrap = new THREE.Mesh(paperGeo, paperMat);
+                scrap.position.set(4 + Math.random() * 4, -4, Math.random() * 2 - 1);
+                scrap.rotation.set(Math.random(), Math.random(), Math.random());
+                paperGroup.add(scrap);
+            }
+            scene.add(paperGroup);
+
+            // Charge indicators (minus signs)
+            const chargeSigns = [];
+            const signGeo = new THREE.BoxGeometry(0.2, 0.05, 0.05);
+            const signMat = new THREE.MeshBasicMaterial({ color: 0x0000ff, visible: false });
+            for(let i = 0; i < 10; i++) {
+                const sign = new THREE.Mesh(signGeo, signMat);
+                sign.position.set(0, -2.5 + i * 0.5, 0.15);
+                ruler.add(sign);
+                chargeSigns.push(sign);
+            }
+
+            function animateRubbing() {
+                if (experimentState === 'rubbing') {
+                    // Jitter animation to simulate rubbing
+                    ruler.position.x = -3 + Math.sin(Date.now() * 0.02) * 0.5;
+                    ruler.position.y = Math.cos(Date.now() * 0.01) * 1;
+
+                    chargeLevel += 0.5;
+                    if (chargeLevel >= 100) {
+                        chargeLevel = 100;
+                        experimentState = 'charged';
+                        updatePrompt('Ruler is fully charged! Now move it closer to the paper.');
+                    }
+
+                    // Show charge signs based on level
+                    const visibleSigns = Math.floor(chargeLevel / 10);
+                    chargeSigns.forEach((sign, i) => {
+                        sign.visible = i < visibleSigns;
+                    });
+                }
+
+                if (experimentState === 'near_paper') {
+                    // Move ruler to paper
+                    ruler.position.lerp(new THREE.Vector3(6, -2, 0), 0.05);
+                    ruler.rotation.z = Math.PI / 2;
+
+                    // Attract paper
+                    if (ruler.position.distanceTo(new THREE.Vector3(6, -2, 0)) < 1) {
+                        paperGroup.children.forEach((scrap, i) => {
+                            if (scrap.position.y < -1) {
+                                scrap.position.lerp(new THREE.Vector3(ruler.position.x + (Math.random()-0.5), ruler.position.y, ruler.position.z), 0.1);
+                            }
+                        });
+                        updatePrompt('The charged ruler attracts the neutral paper scraps! (Law of Electrostatics)');
+                    }
+                }
+            }
+
+            scene.userData.animate = animateRubbing;
+            scene.userData.handleClick = (object) => {
+                if (object.userData.type === 'ruler') {
+                    if (experimentState === 'idle') {
+                        experimentState = 'rubbing';
+                        ruler.position.set(-3, 0, 0);
+                        updatePrompt('Rubbing the ruler on the hair...');
+                        showInfo('Charging by Rubbing', 'As the ruler rubs against the hair, electrons are transferred from the hair to the ruler. The ruler becomes negatively charged.');
+                    } else if (experimentState === 'charged') {
+                        experimentState = 'near_paper';
+                        updatePrompt('Moving to paper...');
+                    }
+                }
+            };
+        }
+
+        function animate() {
+            animationId = requestAnimationFrame(animate);
+            if (scene.userData.animate) scene.userData.animate();
+            renderer.render(scene, camera);
+        }
+
+        // Initial setup
+        updateNavigation();
+    </script>
+</body>
+</html>
