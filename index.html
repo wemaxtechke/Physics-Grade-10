@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Lab Simulator - Electricity & Magnetism</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #2c3e50;
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 90%;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .topic-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: left;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .topic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #2980b9;
+            font-size: 1.2rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            text-decoration: none;
+            text-align: center;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+
+        .btn-notes {
+            background-color: #ecf0f1;
+            color: #2c3e50;
+        }
+
+        .btn-notes:hover {
+            background-color: #bdc3c7;
+        }
+
+        .btn-interactive {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-interactive:hover {
+            background-color: #2980b9;
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 0.8rem;
+            color: #bdc3c7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Physics Lab Simulator</h1>
+        <p>Topic: Electricity and Magnetism</p>
+
+        <div class="topic-card">
+            <h2>1. Electrostatics</h2>
+            <p>Explore the origin of charges, atomic structure, and charging by rubbing in 3D.</p>
+            <div class="button-group">
+                <a href="Electricity and Magnetism/notes.html#electrostatics" class="btn btn-notes">Read Notes</a>
+                <a href="Electricity and Magnetism/electrostatics.html" class="btn btn-interactive">Start Interactive Lab</a>
+            </div>
+        </div>
+
+        <div class="topic-card" style="opacity: 0.7;">
+            <h2>2. Current Electricity</h2>
+            <p>Coming soon: Interactive circuits, Ohm's Law, and resistance experiments.</p>
+            <div class="button-group">
+                <a href="Electricity and Magnetism/notes.html#current-electricity" class="btn btn-notes">Read Notes</a>
+                <a href="#" class="btn btn-interactive" style="background-color: #95a5a6; cursor: default;" onclick="return false;">Interactive (Lock)</a>
+            </div>
+        </div>
+
+        <div class="footer">
+            Offline Educational Resource
+        </div>
+    </div>
+</body>
+</html>
