@@ -31,6 +31,15 @@
             flex-direction: column;
         }
 
+        .home-link {
+            text-decoration: none;
+            color: #3498db;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
         #canvas-container {
             flex-grow: 1;
             position: relative;
@@ -100,6 +109,7 @@
 <body>
     <div id="app-container">
         <aside id="sidebar">
+            <a href="../index.html" class="home-link">← Back to Home</a>
             <div id="sub-page-1" class="sub-page active">
                 <h1>1. Origin of Charges</h1>
                 <h2>Atomic Structure</h2>
@@ -339,11 +349,14 @@
                 const orbitMat = new THREE.MeshBasicMaterial({ color: 0x333333, side: THREE.DoubleSide });
                 const orbitMesh = new THREE.Mesh(orbitCurve, orbitMat);
                 orbitMesh.rotation.x = Math.PI / 2;
+                orbitMesh.userData = { title: 'Energy Level (Orbit)', description: 'The region around the nucleus where electrons are most likely to be found. Each level can hold a specific number of electrons.' };
                 scene.add(orbitMesh);
+                interactiveObjects.push(orbitMesh);
 
                 for (let i = 0; i < orbit.count; i++) {
                     const electron = new THREE.Mesh(electronGeo, electronMat);
-                    electron.userData = electronData;
+                    // Avoid shared reference bug by spreading electronData
+                    electron.userData = { ...electronData };
                     const angle = (i / orbit.count) * Math.PI * 2;
                     electron.position.set(Math.cos(angle) * orbit.radius, 0, Math.sin(angle) * orbit.radius);
                     electronGroup.add(electron);
