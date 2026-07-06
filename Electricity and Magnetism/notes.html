@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electricity and Magnetism Notes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            border-bottom: 2px solid #2c3e50;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #e67e22;
+            border-bottom: 1px solid #e67e22;
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+        h3 {
+            color: #2980b9;
+        }
+        ul {
+            list-style-type: disc;
+            margin-left: 20px;
+        }
+        li {
+            margin-bottom: 10px;
+        }
+        .image-placeholder {
+            background-color: #ecf0f1;
+            border: 1px dashed #bdc3c7;
+            padding: 15px;
+            text-align: center;
+            font-style: italic;
+            margin: 15px 0;
+            color: #7f8c8d;
+        }
+        .experiment {
+            background-color: #fff;
+            border-left: 5px solid #27ae60;
+            padding: 10px 20px;
+            margin: 15px 0;
+        }
+        .key-concepts {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>3.0 ELECTRICITY AND MAGNETISM</h1>
+
+    <section id="electrostatics">
+        <h2>3.1 Electrostatics</h2>
+
+        <h3>1. Origin of Charges in a Material</h3>
+        <ul>
+            <li><strong>Atomic Structure:</strong>
+                <ul>
+                    <li>Atoms consist of a nucleus (protons and neutrons) surrounded by electrons.</li>
+                    <li>Protons have a positive charge, electrons have a negative charge, and neutrons have no charge.</li>
+                    <li>Normally, atoms are neutral (equal number of protons and electrons).</li>
+                </ul>
+                <div class="image-placeholder">[Illustration of an atom showing protons, neutrons, and electrons]</div>
+            </li>
+            <li><strong>Charging by Rubbing:</strong>
+                <ul>
+                    <li>When materials are rubbed together, electrons can be transferred from one material to another.</li>
+                    <li>One material becomes positively charged (loses electrons), and the other becomes negatively charged (gains electrons).</li>
+                </ul>
+            </li>
+            <li><strong>SI Unit of Charge:</strong>
+                <ul>
+                    <li>Coulomb (C).</li>
+                </ul>
+            </li>
+            <li><strong>Law of Electrostatics:</strong>
+                <ul>
+                    <li>Like charges repel, and unlike charges attract.</li>
+                </ul>
+                <div class="image-placeholder">[Illustration of like charges repelling and unlike charges attracting]</div>
+            </li>
+        </ul>
+
+        <h3>2. Methods of Charging a Conductor</h3>
+        <ul>
+            <li><strong>Charging by Contact (Conduction):</strong>
+                <ul>
+                    <li>Transferring charge by direct contact between a charged object and a neutral conductor.</li>
+                    <li>The conductor acquires the same type of charge as the charged object.</li>
+                </ul>
+                <div class="image-placeholder">[Illustration of charging by contact]</div>
+            </li>
+            <li><strong>Charging by Induction:</strong>
+                <ul>
+                    <li>Charging a conductor without direct contact by bringing a charged object near it.</li>
+                    <li>The conductor acquires the opposite type of charge on the side nearest the charged object.</li>
+                </ul>
+                <div class="image-placeholder">[Illustration of charging by induction]</div>
+            </li>
+            <li><strong>Charging by Separation:</strong>
+                <ul>
+                    <li>This usually refers to separating previously contacted charges, by moving a charged item, while another conductor is also in contact with the neutral object.</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>3. Charge Distribution on Conductors</h3>
+        <ul>
+            <li><strong>Spherical Conductors:</strong>
+                <ul>
+                    <li>Charge is evenly distributed on the surface.</li>
+                </ul>
+                <div class="image-placeholder">[Illustration of charge distribution on a spherical conductor]</div>
+            </li>
+            <li><strong>Wedge-Shaped, Pear-Shaped, and Sharp Conductors:</strong>
+                <ul>
+                    <li>Charge accumulates more at sharp points (higher charge density).</li>
+                </ul>
+                <div class="image-placeholder">[Illustration of charge distribution on a wedge-shaped conductor]</div>
+            </li>
+        </ul>
+
+        <h3>4. Electric Field</h3>
+        <ul>
+            <li><strong>Electric Field:</strong>
+                <ul>
+                    <li>A region around a charged object where another charged object experiences a force.</li>
+                </ul>
+            </li>
+            <li><strong>Electric Field Lines:</strong>
+                <ul>
+                    <li>Lines that represent the direction and strength of an electric field.</li>
+                    <li>Lines point away from positive charges and toward negative charges.</li>
+                </ul>
+                <div class="image-placeholder">[Illustration of electric field lines around a positive and a negative charge]</div>
+            </li>
+        </ul>
+
+        <h3>5. Capacitance</h3>
+        <ul>
+            <li><strong>Capacitor:</strong>
+                <ul>
+                    <li>A device used to store electric charge and energy.</li>
+                    <li>Consists of two conducting plates separated by an insulator (dielectric).</li>
+                </ul>
+                <div class="image-placeholder">[Image of various capacitors]</div>
+            </li>
+            <li><strong>Capacitance (C):</strong>
+                <ul>
+                    <li>The ability of a capacitor to store charge.</li>
+                    <li>C = Q/V (where Q = charge, V = potential difference).</li>
+                    <li>Unit: Farad (F).</li>
+                </ul>
+            </li>
+            <li><strong>Factors Affecting Capacitance:</strong>
+                <ul>
+                    <li>Area of the plates (A).</li>
+                    <li>Distance between the plates (d).</li>
+                    <li>Type of dielectric material.</li>
+                </ul>
+            </li>
+            <li><strong>Capacitor Networks:</strong>
+                <ul>
+                    <li><strong>Series Capacitors:</strong> 1/C_total = 1/C1 + 1/C2 + 1/C3 + ...</li>
+                    <li><strong>Parallel Capacitors:</strong> C_total = C1 + C2 + C3 + ...</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>6. Applications of Electrostatics</h3>
+        <ul>
+            <li><strong>Photocopiers:</strong> Use static electricity to attract toner to paper.</li>
+            <li><strong>Electrostatic Precipitators:</strong> Used in industrial chimneys to remove dust particles.</li>
+            <li><strong>Spray Painting:</strong> Charged paint particles are attracted to a grounded object, ensuring even coating.</li>
+            <li><strong>Lightning Arrestors:</strong> Provide a safe path for lightning to ground.</li>
+        </ul>
+        <div class="image-placeholder">[Image of a lightning arrestor]</div>
+
+        <div class="key-concepts">
+            <strong>Key Concepts and Connections</strong>
+            <ul>
+                <li>This sub-strand connects to concepts of atomic structure, charge, and electric fields.</li>
+                <li>Understanding electrostatics is essential for various technological applications and safety measures.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="current-electricity">
+        <h2>3.2 Current Electricity</h2>
+
+        <h3>1. Basic Terminologies</h3>
+        <ul>
+            <li><strong>Current (I):</strong>
+                <ul>
+                    <li>The rate of flow of electric charge.</li>
+                    <li>Unit: Ampere (A).</li>
+                </ul>
+                <div class="image-placeholder">[Illustration of electrons flowing through a wire]</div>
+            </li>
+            <li><strong>Potential Difference (V):</strong>
+                <ul>
+                    <li>The work done per unit charge to move a charge between two points.</li>
+                    <li>Unit: Volt (V).</li>
+                </ul>
+                <div class="image-placeholder">[Illustration of potential difference across a resistor]</div>
+            </li>
+            <li><strong>Electromotive Force (EMF, E):</strong>
+                <ul>
+                    <li>The total work done per unit charge by a source (e.g., battery).</li>
+                    <li>Unit: Volt (V).</li>
+                </ul>
+                <div class="image-placeholder">[Illustration of a battery providing EMF]</div>
+            </li>
+            <li><strong>Resistance (R):</strong>
+                <ul>
+                    <li>The opposition to the flow of electric current.</li>
+                    <li>Unit: Ohm (Ω).</li>
+                </ul>
+                <div class="image-placeholder">[Image of a resistor]</div>
+            </li>
+            <li><strong>Internal Resistance (r):</strong>
+                <ul>
+                    <li>The resistance within a source (e.g., battery).</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>2. Verifying Relationships</h3>
+        <ul>
+            <li><strong>Ohm's Law (V = IR):</strong>
+                <ul>
+                    <li>The potential difference across a conductor is directly proportional to the current flowing through it, provided the temperature remains constant.</li>
+                    <div class="experiment">
+                        <strong>Experiment:</strong>
+                        <ol>
+                            <li>Vary the voltage across a resistor and measure the current.</li>
+                            <li>Plot a graph of V against I.</li>
+                            <li>A straight-line graph verifies Ohm's law.</li>
+                        </ol>
+                    </div>
+                </ul>
+                <div class="image-placeholder">[Graph of Voltage vs Current showing a linear relationship]</div>
+            </li>
+            <li><strong>EMF and Internal Resistance (E = I(R + r)):</strong>
+                <ul>
+                    <li>The EMF of a source is equal to the potential difference across the external resistance plus the potential drop across the internal resistance.</li>
+                    <div class="experiment">
+                        <strong>Experiment:</strong>
+                        <ol>
+                            <li>Vary the external resistance and measure the current and potential difference.</li>
+                            <li>Plot a graph to determine the EMF and internal resistance.</li>
+                        </ol>
+                    </div>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>3. Determining Resistance and Resistivity</h3>
+        <ul>
+            <li><strong>Resistor Colour Codes:</strong>
+                <ul>
+                    <li>Resistors have colour bands that indicate their resistance value.</li>
+                </ul>
+                <div class="image-placeholder">[Image of a resistor with colour bands]</div>
+            </li>
+            <li><strong>Ammeter-Voltmeter Method:</strong>
+                <ul>
+                    <li>Using an ammeter to measure current and a voltmeter to measure potential difference.</li>
+                    <li>Calculate resistance using Ohm's law (R = V/I).</li>
+                </ul>
+            </li>
+            <li><strong>Wheatstone Bridge:</strong>
+                <ul>
+                    <li>A circuit used to measure an unknown resistance by comparing it with known resistances.</li>
+                </ul>
+                <div class="image-placeholder">[Illustration of a Wheatstone bridge circuit]</div>
+            </li>
+            <li><strong>Metre Bridge:</strong>
+                <ul>
+                    <li>A practical application of the Wheatstone bridge.</li>
+                </ul>
+            </li>
+            <li><strong>Resistivity (ρ):</strong>
+                <ul>
+                    <li>A measure of a material's resistance to the flow of electric current.</li>
+                    <li>R = ρL/A (where L = length, A = cross-sectional area).</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>4. Resistor Networks</h3>
+        <ul>
+            <li><strong>Series Resistors:</strong>
+                <ul>
+                    <li>The total resistance is the sum of individual resistances (R_total = R1 + R2 + R3 + ...).</li>
+                </ul>
+                <div class="image-placeholder">[Illustrations of resistors connected in series]</div>
+            </li>
+            <li><strong>Parallel Resistors:</strong>
+                <ul>
+                    <li>The reciprocal of the total resistance is the sum of the reciprocals of individual resistances (1/R_total = 1/R1 + 1/R2 + 1/R3 + ...).</li>
+                </ul>
+                <div class="image-placeholder">[Illustration of resistors connected in parallel]</div>
+            </li>
+        </ul>
+
+        <h3>5. Power and Heating Effect</h3>
+        <ul>
+            <li><strong>Power (P):</strong>
+                <ul>
+                    <li>The rate at which electrical energy is converted into other forms of energy.</li>
+                    <li>P = VI = I²R = V²/R.</li>
+                    <div class="experiment">
+                        <strong>Experiment:</strong>
+                        <ol>
+                            <li>Vary the voltage and current and measure the power.</li>
+                            <li>Plot a graph to show the relationship.</li>
+                        </ol>
+                    </div>
+                </ul>
+            </li>
+            <li><strong>Heating Effect:</strong>
+                <ul>
+                    <li>When current flows through a resistor, electrical energy is converted into heat.</li>
+                    <li>Applications: Electric heaters, toasters, light bulbs.</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>6. Applications of Resistors</h3>
+        <ul>
+            <li><strong>Current Limiting:</strong> Resistors are used to limit the current in circuits.</li>
+            <li><strong>Voltage Division:</strong> Resistors are used to divide voltage in circuits.</li>
+            <li><strong>Sensors:</strong> Thermistors and light-dependent resistors (LDRs) are used as sensors.</li>
+        </ul>
+
+        <h3>7. Applications of Current Electricity</h3>
+        <ul>
+            <li><strong>Lighting:</strong> Electric bulbs.</li>
+            <li><strong>Heating:</strong> Electric heaters, ovens.</li>
+            <li><strong>Electronics:</strong> Computers, smartphones.</li>
+            <li><strong>Transportation:</strong> Electric vehicles, trains.</li>
+        </ul>
+
+        <div class="key-concepts">
+            <strong>Key Concepts and Connections</strong>
+            <ul>
+                <li>This sub-strand connects to concepts of charge, energy, and power.</li>
+                <li>Understanding current electricity is essential for various technological applications and everyday life.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="electronics">
+        <h2>3.3 Introduction to Electronics</h2>
+
+        <h3>1. Energy Band Theory</h3>
+        <ul>
+            <li><strong>Energy Bands:</strong>
+                <ul>
+                    <li>In solids, electron energies are grouped into bands.</li>
+                    <li>Valence Band: The outermost band containing electrons involved in bonding.</li>
+                    <li>Conduction Band: The band where electrons can move freely, allowing electrical conductivity.</li>
+                    <li>Band Gap: The energy gap between the valence and conduction bands.</li>
+                </ul>
+                <div class="image-placeholder">[Illustration of energy band diagram showing valence band, conduction band, and band gap]</div>
+            </li>
+        </ul>
+
+        <h3>2. Insulators, Conductors, Semiconductors, and Superconductors</h3>
+        <ul>
+            <li><strong>Insulators:</strong>
+                <ul>
+                    <li>Materials with a large band gap.</li>
+                    <li>Electrons cannot easily move to the conduction band.</li>
+                    <li>Examples: Rubber, glass, plastic.</li>
+                </ul>
+                <div class="image-placeholder">[Energy band diagram showing a large band gap for insulators]</div>
+            </li>
+            <li><strong>Conductors:</strong>
+                <ul>
+                    <li>Materials with overlapping valence and conduction bands or a very small band gap.</li>
+                    <li>Electrons can move freely, allowing high conductivity.</li>
+                    <li>Examples: Metals (copper, aluminum).</li>
+                </ul>
+                <div class="image-placeholder">[Energy band diagram showing overlapping bands for conductors]</div>
+            </li>
+            <li><strong>Semiconductors:</strong>
+                <ul>
+                    <li>Materials with a moderate band gap.</li>
+                    <li>Conductivity is between that of conductors and insulators.</li>
+                    <li>Conductivity increases with temperature.</li>
+                    <li>Examples: Silicon, germanium.</li>
+                </ul>
+                <div class="image-placeholder">[Energy band diagram showing a moderate band gap for semiconductors]</div>
+            </li>
+            <li><strong>Superconductors:</strong>
+                <ul>
+                    <li>Materials that exhibit zero resistance below a critical temperature.</li>
+                    <li>Allow current to flow without energy loss.</li>
+                    <li>Examples: Certain metals and alloys at very low temperatures.</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>3. Electrical Behavior with Varying Temperatures</h3>
+        <ul>
+            <li><strong>Conductors:</strong> Resistance increases with temperature.</li>
+            <li><strong>Semiconductors:</strong> Resistance decreases with temperature.</li>
+            <li><strong>Insulators:</strong> Resistance generally remains high with temperature.</li>
+        </ul>
+
+        <h3>4. Intrinsic and Extrinsic Semiconductors</h3>
+        <ul>
+            <li><strong>Intrinsic Semiconductors:</strong>
+                <ul>
+                    <li>Pure semiconductors with equal numbers of electrons and holes (electron vacancies).</li>
+                </ul>
+                <div class="image-placeholder">[Illustration of intrinsic semiconductor structure]</div>
+            </li>
+            <li><strong>Extrinsic Semiconductors:</strong>
+                <ul>
+                    <li>Intrinsic semiconductors doped with impurities to increase conductivity.</li>
+                    <li><strong>N-type Semiconductors:</strong>
+                        <ul>
+                            <li>Doped with pentavalent impurities (e.g., phosphorus).</li>
+                            <li>Have excess electrons.</li>
+                        </ul>
+                        <div class="image-placeholder">[Illustration of n-type semiconductor structure]</div>
+                    </li>
+                    <li><strong>P-type Semiconductors:</strong>
+                        <ul>
+                            <li>Doped with trivalent impurities (e.g., boron).</li>
+                            <li>Have excess holes.</li>
+                        </ul>
+                        <div class="image-placeholder">[Illustration of p-type semiconductor structure]</div>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>5. Applications</h3>
+        <ul>
+            <li><strong>Conductors:</strong> Electrical wiring, power transmission.</li>
+            <li><strong>Semiconductors:</strong> Diodes, transistors, integrated circuits (ICs). Essential in modern electronics (computers, smartphones).
+                <div class="image-placeholder">[Image of a silicon wafer with integrated circuits]</div>
+            </li>
+            <li><strong>Insulators:</strong> Electrical insulation, thermal insulation.</li>
+            <li><strong>Superconductors:</strong> MRI machines, high-speed trains (maglev).</li>
+        </ul>
+
+        <div class="key-concepts">
+            <strong>Key Concepts and Connections</strong>
+            <ul>
+                <li>This sub-strand connects to concepts of atomic structure, energy levels, and electrical conductivity.</li>
+                <li>Understanding these materials is crucial for various technological applications in electronics and beyond.</li>
+            </ul>
+        </div>
+    </section>
+
+</body>
+</html>
