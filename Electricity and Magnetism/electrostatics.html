@@ -83,13 +83,21 @@
             position: absolute;
             top: 20px;
             left: 20px;
-            background: rgba(255, 255, 255, 0.9);
-            padding: 15px;
-            border-radius: 8px;
-            max-width: 300px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 320px;
             display: none;
             pointer-events: none;
-            border-left: 5px solid #e67e22;
+            border-left: 8px solid #e67e22;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 100;
+        }
+
+        #info-title {
+            margin-top: 0;
+            color: #e67e22;
+            font-size: 1.2rem;
         }
 
         #interaction-prompt {
@@ -157,6 +165,7 @@
 
     <script type="module">
         import * as THREE from './js/three.module.min.js';
+        import { OrbitControls } from './js/OrbitControls.js';
 
         console.log('Three.js module loaded:', THREE ? 'Success' : 'Failed');
 
@@ -174,9 +183,15 @@
         const infoText = document.getElementById('info-text');
 
         // Three.js Globals
-        let scene, camera, renderer, raycaster, mouse;
+        let scene, camera, renderer, raycaster, mouse, controls;
         let interactiveObjects = [];
         let animationId;
+
+        // Interaction globals
+        let draggedObject = null;
+        let plane = new THREE.Plane();
+        let intersection = new THREE.Vector3();
+        let offset = new THREE.Vector3();
 
         function updateNavigation() {
             if (currentSubPage === 1) {
@@ -213,6 +228,7 @@
 
         function clearScene() {
             if (animationId) cancelAnimationFrame(animationId);
+            if (controls) controls.dispose();
             const canvases = canvasContainer.querySelectorAll('canvas');
             canvases.forEach(c => canvasContainer.removeChild(c));
             interactiveObjects = [];
@@ -253,8 +269,14 @@
             directionalLight.position.set(5, 10, 7.5);
             scene.add(directionalLight);
 
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+
             window.addEventListener('resize', onWindowResize, false);
-            renderer.domElement.addEventListener('click', onDocumentMouseDown, false);
+            renderer.domElement.addEventListener('mousedown', onDocumentMouseDown, false);
+            renderer.domElement.addEventListener('mousemove', onDocumentMouseMove, false);
+            renderer.domElement.addEventListener('mouseup', onDocumentMouseUp, false);
         }
 
         function onWindowResize() {
@@ -274,10 +296,45 @@
             if (intersects.length > 0) {
                 const object = intersects[0].object;
                 showInfo(object.userData.title, object.userData.description);
+
+                if (object.userData.draggable) {
+                    controls.enabled = false;
+                    draggedObject = object;
+
+                    plane.setFromNormalAndCoplanarPoint(
+                        camera.getWorldDirection(plane.normal),
+                        draggedObject.position
+                    );
+
+                    if (raycaster.ray.intersectPlane(plane, intersection)) {
+                        offset.copy(intersection).sub(draggedObject.position);
+                    }
+                }
+
                 if (scene.userData.handleClick) scene.userData.handleClick(object);
             } else {
                 infoOverlay.style.display = 'none';
             }
+        }
+
+        function onDocumentMouseMove(event) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+            if (draggedObject) {
+                raycaster.setFromCamera(mouse, camera);
+                if (raycaster.ray.intersectPlane(plane, intersection)) {
+                    draggedObject.position.copy(intersection.sub(offset));
+                    // Keep above table
+                    if (draggedObject.position.y < -1.5) draggedObject.position.y = -1.5;
+                }
+            }
+        }
+
+        function onDocumentMouseUp(event) {
+            controls.enabled = true;
+            draggedObject = null;
         }
 
         function showInfo(title, text) {
@@ -300,8 +357,23 @@
         }
 
         function setupAtomicStructure() {
-            scene.background = new THREE.Color(0x050505);
-            camera.position.z = 10;
+            scene.background = new THREE.Color(0x1a1a2e);
+            camera.position.set(5, 5, 12);
+            camera.lookAt(0, 0, 0);
+            if (controls) controls.target.set(0, 0, 0);
+
+            // Lab Floor
+            const floorGeo = new THREE.PlaneGeometry(30, 30);
+            const floorMat = new THREE.MeshPhongMaterial({ color: 0x333333, side: THREE.DoubleSide });
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.rotation.x = Math.PI / 2;
+            floor.position.y = -6;
+            scene.add(floor);
+
+            // Floor Grid
+            const grid = new THREE.GridHelper(30, 30, 0x444444, 0x222222);
+            grid.position.y = -5.99;
+            scene.add(grid);
 
             const nucleusGroup = new THREE.Group();
 
@@ -311,8 +383,8 @@
             const protonMat = new THREE.MeshPhongMaterial({ color: 0xff4444 });
             const neutronMat = new THREE.MeshPhongMaterial({ color: 0x44ff44 });
 
-            const protonData = { title: 'Proton', description: 'Located in the nucleus, protons carry a positive (+) electrical charge. The number of protons determines the element type.' };
-            const neutronData = { title: 'Neutron', description: 'Located in the nucleus alongside protons, neutrons have no electrical charge. they help stabilize the nucleus.' };
+            const protonData = { title: 'Proton', description: 'This is a Proton. It is a subatomic particle found in the nucleus. It carries a positive (+) electrical charge. The number of protons defines what element the atom is.' };
+            const neutronData = { title: 'Neutron', description: 'This is a Neutron. It is located in the nucleus and has no electrical charge (neutral). Neutrons provide stability to the nucleus by counteracting the repulsion between protons.' };
 
             // Nucleus positions
             const positions = [
@@ -334,7 +406,7 @@
             // Create Electrons
             const electronGeo = new THREE.SphereGeometry(0.2, 32, 32);
             const electronMat = new THREE.MeshPhongMaterial({ color: 0x4444ff });
-            const electronData = { title: 'Electron', description: 'Small particles that orbit the nucleus at high speeds. They carry a negative (-) electrical charge.' };
+            const electronData = { title: 'Electron', description: 'This is an Electron. It is a very light particle that orbits the nucleus. It carries a negative (-) electrical charge. The transfer of these electrons is what causes objects to become charged.' };
 
             const orbits = [
                 { radius: 4, speed: 0.02, count: 2 },
@@ -395,20 +467,53 @@
         }
 
         function setupChargingByRubbing() {
-            scene.background = new THREE.Color(0x87ceeb); // Sky blue
-            camera.position.set(0, 5, 15);
+            scene.background = new THREE.Color(0x2c3e50);
+            camera.position.set(0, 8, 18);
             camera.lookAt(0, 0, 0);
+            if (controls) controls.target.set(0, 0, 0);
+
+            // Lab Floor
+            const floorGeo = new THREE.PlaneGeometry(40, 40);
+            const floorMat = new THREE.MeshPhongMaterial({ color: 0x333333, side: THREE.DoubleSide });
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.rotation.x = Math.PI / 2;
+            floor.position.y = -5;
+            scene.add(floor);
+
+            // Table
+            const tableGroup = new THREE.Group();
+            const topGeo = new THREE.BoxGeometry(15, 0.5, 8);
+            const tableMat = new THREE.MeshPhongMaterial({ color: 0x8b4513 });
+            const top = new THREE.Mesh(topGeo, tableMat);
+            top.position.y = -2;
+            tableGroup.add(top);
+
+            const legGeo = new THREE.BoxGeometry(0.5, 3, 0.5);
+            const legPositions = [[7, -3.5, 3.5], [-7, -3.5, 3.5], [7, -3.5, -3.5], [-7, -3.5, -3.5]];
+            legPositions.forEach(pos => {
+                const leg = new THREE.Mesh(legGeo, tableMat);
+                leg.position.set(...pos);
+                tableGroup.add(leg);
+            });
+            scene.add(tableGroup);
+
+            // Extra Lighting
+            const pointLight = new THREE.PointLight(0xffffff, 1, 50);
+            pointLight.position.set(0, 10, 0);
+            scene.add(pointLight);
 
             chargeLevel = 0;
             experimentState = 'idle';
-            updatePrompt('Click the ruler to begin');
+            updatePrompt('Take the ruler and rub it against the hair');
 
             // Head / Hair
             const headGeo = new THREE.SphereGeometry(2, 32, 32);
             const hairMat = new THREE.MeshPhongMaterial({ color: 0x3d2b1f });
             const head = new THREE.Mesh(headGeo, hairMat);
             head.position.set(-5, 0, 0);
+            head.userData = { title: 'Human Head (Hair)', description: 'This represents a source of electrons. When the plastic ruler is rubbed against the hair, friction causes electrons to transfer from the hair to the ruler.' };
             scene.add(head);
+            interactiveObjects.push(head);
 
             // Hair "tufts" for visual effect
             for(let i = 0; i < 50; i++) {
@@ -425,8 +530,13 @@
             const rulerGeo = new THREE.BoxGeometry(0.5, 6, 0.2);
             const rulerMat = new THREE.MeshPhongMaterial({ color: 0xcccccc, transparent: true, opacity: 0.9 });
             const ruler = new THREE.Mesh(rulerGeo, rulerMat);
-            ruler.position.set(5, 0, 0);
-            ruler.userData = { type: 'ruler', title: 'Plastic Ruler', description: 'A neutral plastic ruler. It can be charged by rubbing it against hair.' };
+            ruler.position.set(5, 0.5, 0);
+            ruler.userData = {
+                type: 'ruler',
+                draggable: true,
+                title: 'Plastic Ruler',
+                description: 'A neutral plastic ruler. Use your mouse to rub it against the hair to charge it.'
+            };
             scene.add(ruler);
             interactiveObjects.push(ruler);
 
@@ -434,9 +544,9 @@
             const paperGroup = new THREE.Group();
             const paperGeo = new THREE.BoxGeometry(0.3, 0.3, 0.01);
             const paperMat = new THREE.MeshPhongMaterial({ color: 0xffffff });
-            for (let i = 0; i < 15; i++) {
+            for (let i = 0; i < 20; i++) {
                 const scrap = new THREE.Mesh(paperGeo, paperMat);
-                scrap.position.set(4 + Math.random() * 4, -4, Math.random() * 2 - 1);
+                scrap.position.set(2 + Math.random() * 4, -1.7, Math.random() * 2 - 1);
                 scrap.rotation.set(Math.random(), Math.random(), Math.random());
                 paperGroup.add(scrap);
             }
@@ -453,61 +563,53 @@
                 chargeSigns.push(sign);
             }
 
+            let lastRulerPos = new THREE.Vector3();
+
             function animateRubbing() {
-                if (experimentState === 'rubbing') {
-                    // Jitter animation to simulate rubbing
-                    ruler.position.x = -3 + Math.sin(Date.now() * 0.02) * 0.5;
-                    ruler.position.y = Math.cos(Date.now() * 0.01) * 1;
+                // Check for rubbing
+                const distToHead = ruler.position.distanceTo(head.position);
+                if (distToHead < 4 && draggedObject === ruler) {
+                    const movement = ruler.position.distanceTo(lastRulerPos);
+                    if (movement > 0.01) {
+                        chargeLevel += movement * 10;
+                        if (chargeLevel > 100) chargeLevel = 100;
 
-                    chargeLevel += 0.5;
-                    if (chargeLevel >= 100) {
-                        chargeLevel = 100;
-                        experimentState = 'charged';
-                        updatePrompt('Ruler is fully charged! Now move it closer to the paper.');
+                        if (chargeLevel >= 100 && experimentState === 'idle') {
+                            experimentState = 'charged';
+                            updatePrompt('Ruler is fully charged! Now hover it above the paper scraps.');
+                            showInfo('Charged!', 'The ruler has gained excess electrons from the hair and is now negatively charged.');
+                        }
                     }
-
-                    // Show charge signs based on level
-                    const visibleSigns = Math.floor(chargeLevel / 10);
-                    chargeSigns.forEach((sign, i) => {
-                        sign.visible = i < visibleSigns;
-                    });
                 }
+                lastRulerPos.copy(ruler.position);
 
-                if (experimentState === 'near_paper') {
-                    // Move ruler to paper
-                    ruler.position.lerp(new THREE.Vector3(6, -2, 0), 0.05);
-                    ruler.rotation.z = Math.PI / 2;
+                // Show charge signs based on level
+                const visibleSigns = Math.floor(chargeLevel / 10);
+                chargeSigns.forEach((sign, i) => {
+                    sign.visible = i < visibleSigns;
+                });
 
-                    // Attract paper
-                    if (ruler.position.distanceTo(new THREE.Vector3(6, -2, 0)) < 1) {
-                        paperGroup.children.forEach((scrap, i) => {
-                            if (scrap.position.y < -1) {
-                                scrap.position.lerp(new THREE.Vector3(ruler.position.x + (Math.random()-0.5), ruler.position.y, ruler.position.z), 0.1);
+                // Attract paper if charged and near
+                if (chargeLevel > 20) {
+                    paperGroup.children.forEach((scrap) => {
+                        const distToRuler = scrap.position.distanceTo(ruler.position);
+                        if (distToRuler < 3) {
+                            scrap.position.lerp(new THREE.Vector3(ruler.position.x + (Math.random()-0.5), ruler.position.y - 0.5, ruler.position.z), 0.1);
+                            if (experimentState === 'charged') {
+                                experimentState = 'attracting';
+                                updatePrompt('The charged ruler attracts the neutral paper scraps!');
                             }
-                        });
-                        updatePrompt('The charged ruler attracts the neutral paper scraps! (Law of Electrostatics)');
-                    }
+                        }
+                    });
                 }
             }
 
             scene.userData.animate = animateRubbing;
-            scene.userData.handleClick = (object) => {
-                if (object.userData.type === 'ruler') {
-                    if (experimentState === 'idle') {
-                        experimentState = 'rubbing';
-                        ruler.position.set(-3, 0, 0);
-                        updatePrompt('Rubbing the ruler on the hair...');
-                        showInfo('Charging by Rubbing', 'As the ruler rubs against the hair, electrons are transferred from the hair to the ruler. The ruler becomes negatively charged.');
-                    } else if (experimentState === 'charged') {
-                        experimentState = 'near_paper';
-                        updatePrompt('Moving to paper...');
-                    }
-                }
-            };
         }
 
         function animate() {
             animationId = requestAnimationFrame(animate);
+            if (controls) controls.update();
             if (scene.userData.animate) scene.userData.animate();
             renderer.render(scene, camera);
         }
