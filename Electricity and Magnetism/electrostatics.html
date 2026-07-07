@@ -217,9 +217,9 @@
                 <p id="info-text">Details about this component will appear here.</p>
             </div>
             <div id="controls-overlay">
-                <button id="tts-btn" class="control-btn" title="Toggle Speech">
+                <button id="tts-btn" class="control-btn active" title="Disable Speech">
                     🔊
-                    <span class="tooltip">Toggle Speech</span>
+                    <span class="tooltip">Disable Speech</span>
                 </button>
                 <button id="xray-btn" class="control-btn" title="Toggle X-Ray View">
                     🩻
@@ -252,7 +252,7 @@
         const ttsBtn = document.getElementById('tts-btn');
 
         let isXrayMode = false;
-        let isTtsEnabled = false;
+        let isTtsEnabled = true;
         let currentUtterance = null;
 
         xrayBtn.addEventListener('click', () => {
@@ -264,11 +264,10 @@
         ttsBtn.addEventListener('click', () => {
             isTtsEnabled = !isTtsEnabled;
             ttsBtn.classList.toggle('active', isTtsEnabled);
-            ttsBtn.innerText = isTtsEnabled ? '🔇' : '🔊';
-            const tooltip = document.createElement('span');
-            tooltip.className = 'tooltip';
-            tooltip.innerText = isTtsEnabled ? 'Disable Speech' : 'Enable Speech';
-            ttsBtn.appendChild(tooltip);
+
+            const statusText = isTtsEnabled ? 'Disable Speech' : 'Enable Speech';
+            ttsBtn.title = statusText;
+            ttsBtn.innerHTML = `${isTtsEnabled ? '🔊' : '🔇'}<span class="tooltip">${statusText}</span>`;
 
             if (!isTtsEnabled && window.speechSynthesis.speaking) {
                 window.speechSynthesis.cancel();
